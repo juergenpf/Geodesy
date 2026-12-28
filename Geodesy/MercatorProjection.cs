@@ -71,18 +71,32 @@ namespace Geodesy
         /// <returns>The latitude/longitude coordinates of that point</returns>
         public abstract GlobalCoordinates FromEuclidian(EuclidianCoordinate xy);
 
+        /// <summary>Validates that a coordinate value is finite.</summary>
+        /// <param name="value">The coordinate value to validate.</param>
+        /// <param name="parameterName">The parameter name to report in an exception.</param>
+        /// <exception cref="ArgumentOutOfRangeException">The value is NaN or infinite.</exception>
         protected static void ValidateFinite(double value, string parameterName)
         {
             if (double.IsNaN(value) || double.IsInfinity(value))
                 throw new ArgumentOutOfRangeException(parameterName, "Coordinate values must be finite.");
         }
 
+        /// <summary>Validates that latitude and longitude are finite.</summary>
+        /// <param name="coordinates">The coordinates to validate.</param>
+        /// <param name="parameterName">The parameter name to report in an exception.</param>
+        /// <exception cref="ArgumentOutOfRangeException">A coordinate is NaN or infinite.</exception>
         protected static void ValidateFinite(GlobalCoordinates coordinates, string parameterName)
         {
             ValidateFinite(coordinates.Latitude.Degrees, parameterName);
             ValidateFinite(coordinates.Longitude.Degrees, parameterName);
         }
 
+        /// <summary>Validates that a point belongs to an equal projection and has finite coordinates.</summary>
+        /// <param name="coordinate">The point to validate.</param>
+        /// <param name="parameterName">The parameter name to report in an exception.</param>
+        /// <exception cref="ArgumentNullException">The point is null.</exception>
+        /// <exception cref="ArgumentException">The point does not belong to an equal projection.</exception>
+        /// <exception cref="ArgumentOutOfRangeException">A coordinate is NaN or infinite.</exception>
         protected void ValidateEuclidianCoordinate(EuclidianCoordinate coordinate, string parameterName)
         {
             if (coordinate == null)
@@ -106,11 +120,16 @@ namespace Geodesy
                    ReferenceGlobe.Equals(other.ReferenceGlobe) && ReferenceMeridian.Equals(other.ReferenceMeridian);
         }
 
+        /// <summary>Determines whether an object is an equal Mercator projection.</summary>
+        /// <param name="obj">The object to compare.</param>
+        /// <returns>True if the projections are equal; otherwise, false.</returns>
         public override bool Equals(object obj)
         {
             return obj is MercatorProjection other && Equals(other);
         }
 
+        /// <summary>Returns a hash code for this projection.</summary>
+        /// <returns>The projection's hash code.</returns>
         public override int GetHashCode()
         {
             unchecked

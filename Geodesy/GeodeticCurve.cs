@@ -98,11 +98,16 @@ namespace Geodesy
                    Calculator.Equals(other.Calculator);
         }
 
+        /// <summary>Determines whether an object is an equal geodetic curve.</summary>
+        /// <param name="obj">The object to compare.</param>
+        /// <returns>True if the curves are equal; otherwise, false.</returns>
         public override bool Equals(object obj)
         {
             return obj is GeodeticCurve other && Equals(other);
         }
 
+        /// <summary>Returns a hash code for this curve.</summary>
+        /// <returns>The curve's hash code.</returns>
         public override int GetHashCode()
         {
             unchecked

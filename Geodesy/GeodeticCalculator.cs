@@ -429,11 +429,16 @@ namespace Geodesy
             return ReferenceGlobe.Equals(other.ReferenceGlobe);
         }
 
+        /// <summary>Determines whether an object is a calculator with the same reference globe.</summary>
+        /// <param name="obj">The object to compare.</param>
+        /// <returns>True if the calculators are equal; otherwise, false.</returns>
         public override bool Equals(object obj)
         {
             return obj is GeodeticCalculator other && Equals(other);
         }
 
+        /// <summary>Returns a hash code based on the reference globe.</summary>
+        /// <returns>The calculator's hash code.</returns>
         public override int GetHashCode()
         {
             return ReferenceGlobe.GetHashCode();

@@ -103,11 +103,16 @@ namespace Geodesy
             return ElevationChange.Equals(other.ElevationChange) && AverageCurve.Equals(other.AverageCurve);
         }
 
+        /// <summary>Determines whether an object is an equal geodetic measurement.</summary>
+        /// <param name="obj">The object to compare.</param>
+        /// <returns>True if the measurements are equal; otherwise, false.</returns>
         public override bool Equals(object obj)
         {
             return obj is GeodeticMeasurement other && Equals(other);
         }
 
+        /// <summary>Returns a hash code for this measurement.</summary>
+        /// <returns>The measurement's hash code.</returns>
         public override int GetHashCode()
         {
             unchecked

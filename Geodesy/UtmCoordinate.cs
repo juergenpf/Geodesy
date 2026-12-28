@@ -117,6 +117,9 @@ namespace Geodesy
             return other != null && other.Grid.Equals(Grid) && base.Equals(other);
         }
 
+        /// <summary>Determines whether another point is an equal UTM coordinate.</summary>
+        /// <param name="other">The point to compare.</param>
+        /// <returns>True if the coordinates are equal; otherwise, false.</returns>
         public override bool Equals(EuclidianCoordinate other)
         {
             return other is UtmCoordinate utmOther && Equals(utmOther);
