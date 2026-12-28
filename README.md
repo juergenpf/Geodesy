@@ -12,7 +12,10 @@ Finally - based on UTM - I implement an algorithm to put a finer grain mesh over
  is done in order to facilitacte the application of some discrete algorithms - especially in the
  area of machine learning - on geo locations.
 
-This library is published through the public NuGet feed. To publish a release, configure a repository
-secret named `NUGET_API_KEY` with a NuGet.org API key that has package-push permissions, then push a
-version tag matching the package version (for example, `v5.0.0`). GitHub Actions runs the tests and
-publishes the package when the tag matches `Geodesy.csproj`.
+This library is published through the public NuGet feed. Releases use NuGet.org Trusted Publishing so
+no long-lived API key needs to be stored in GitHub. Configure a trusted publishing policy on NuGet.org
+under the NuGet account or organization that owns the package, using GitHub repository owner
+`juergenpf`, repository `Geodesy`, and workflow file `publish-nuget.yml` (leave the environment empty).
+Add the NuGet.org profile name as the GitHub Actions repository variable
+`NUGET_USER`. Then push a version tag matching the package version (for example, `v5.0.0`). The workflow
+runs the tests and publishes only when the tag matches `Geodesy.csproj`.
