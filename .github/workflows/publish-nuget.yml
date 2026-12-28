@@ -38,8 +38,11 @@ jobs:
       - name: Run tests
         run: dotnet test UnitTestGeodesy/UnitTestGeodesy.csproj --configuration Release
 
+      - name: Build all target frameworks
+        run: dotnet build Geodesy/Geodesy.csproj --configuration Release -p:GeneratePackageOnBuild=false
+
       - name: Pack NuGet package
-        run: dotnet pack Geodesy/Geodesy.csproj --configuration Release --output artifacts
+        run: dotnet pack Geodesy/Geodesy.csproj --configuration Release --no-build --output artifacts
 
       - name: Get temporary NuGet API key through trusted publishing
         uses: NuGet/login@v1
