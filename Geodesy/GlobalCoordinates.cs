@@ -37,8 +37,11 @@ namespace Geodesy
         /// </summary>
         /// <param name="latitude">latitude</param>
         /// <param name="longitude">longitude</param>
+        /// <exception cref="ArgumentOutOfRangeException">Thrown when either angle is not finite.</exception>
         public GlobalCoordinates(Angle latitude, Angle longitude)
         {
+            ValidateFinite(latitude, nameof(latitude));
+            ValidateFinite(longitude, nameof(longitude));
             _mLatitude = latitude;
             _mLongitude = longitude;
             Canonicalize();
@@ -53,6 +56,7 @@ namespace Geodesy
             get => _mLatitude;
             set
             {
+                ValidateFinite(value, nameof(value));
                 _mLatitude = value;
                 Canonicalize();
             }
@@ -67,6 +71,7 @@ namespace Geodesy
             get => _mLongitude;
             set
             {
+                ValidateFinite(value, nameof(value));
                 _mLongitude = value;
                 Canonicalize();
             }
@@ -88,22 +93,24 @@ namespace Geodesy
         /// <returns>-1, 0, or +1 as per IComparable contract</returns>
         public int CompareTo(GlobalCoordinates other)
         {
-            int retval;
-
-            if (_mLongitude < other._mLongitude) retval = -1;
-            else if (_mLongitude > other._mLongitude) retval = +1;
-            else if (_mLatitude < other._mLatitude) retval = -1;
-            else if (_mLatitude > other._mLatitude) retval = +1;
-            else retval = 0;
-
-            return retval;
+            var longitudeComparison = _mLongitude.CompareTo(other._mLongitude);
+            return longitudeComparison != 0
+                ? longitudeComparison
+                : _mLatitude.CompareTo(other._mLatitude);
         }
 
         /// <summary>
         ///     Canonicalize the current latitude and longitude values such that:
         ///     -90 &lt;= latitude &lt;= +90
         ///     -180 &lt; longitude &lt;= +180
+        ///     Input angles must be finite.
         /// </summary>
+        private static void ValidateFinite(Angle angle, string parameterName)
+        {
+            if (double.IsNaN(angle.Degrees) || double.IsInfinity(angle.Degrees))
+                throw new ArgumentOutOfRangeException(parameterName, "Coordinate values must be finite.");
+        }
+
         private void Canonicalize()
         {
             var latitude = _mLatitude.Degrees;
@@ -153,8 +160,10 @@ namespace Geodesy
         /// <returns>The hash code</returns>
         public override int GetHashCode()
         {
-            Angle[] tmp = { _mLongitude, _mLatitude };
-            return tmp.GetHashCode();
+            unchecked
+            {
+                return (_mLongitude.GetHashCode() * 397) ^ _mLatitude.GetHashCode();
+            }
         }
 
         /// <summary>
@@ -210,7 +219,7 @@ namespace Geodesy
         /// <returns>True if they are the same</returns>
         public static bool operator ==(GlobalCoordinates lhs, GlobalCoordinates rhs)
         {
-            return lhs.CompareTo(rhs) == 0;
+            return lhs.Equals(rhs);
         }
 
         /// <summary>
@@ -221,7 +230,7 @@ namespace Geodesy
         /// <returns>True if they are not the same</returns>
         public static bool operator !=(GlobalCoordinates lhs, GlobalCoordinates rhs)
         {
-            return lhs.CompareTo(rhs) != 0;
+            return !lhs.Equals(rhs);
         }
 
         /// <summary>

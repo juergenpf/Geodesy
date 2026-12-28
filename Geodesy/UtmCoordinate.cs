@@ -3,6 +3,7 @@
 */
 
 using System;
+using System.Diagnostics;
 using System.Globalization;
 
 namespace Geodesy
@@ -113,8 +114,12 @@ namespace Geodesy
         /// <returns>True if they are equal</returns>
         public bool Equals(UtmCoordinate other)
         {
-            return (other != null && other.Grid.Equals(Grid) &&
-                    IsApproximatelyEqual(other, DefaultPrecision));
+            return other != null && other.Grid.Equals(Grid) && base.Equals(other);
+        }
+
+        public override bool Equals(EuclidianCoordinate other)
+        {
+            return other is UtmCoordinate utmOther && Equals(utmOther);
         }
 
         /// <summary>
@@ -124,8 +129,7 @@ namespace Geodesy
         /// <returns>True if the other object is an UtmCoordinate equal to this one</returns>
         public override bool Equals(object obj)
         {
-            var other = obj as UtmCoordinate;
-            return ((IEquatable<UtmCoordinate>)this).Equals(other);
+            return obj is UtmCoordinate other && Equals(other);
         }
 
         /// <summary>
@@ -145,7 +149,7 @@ namespace Geodesy
         {
             var x = (long) Math.Floor(X);
             var y = (long) Math.Floor(Y);
-            return Grid + " "
+            return Grid.ToString() + " "
                    + x.ToString(NumberFormatInfo.InvariantInfo) + " "
                    + y.ToString(NumberFormatInfo.InvariantInfo);
         }

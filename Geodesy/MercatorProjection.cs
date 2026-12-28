@@ -31,10 +31,18 @@ namespace Geodesy
         /// <summary>
         ///     The reference meridian for the projection, usually this is Greenwich with 0° longitude
         /// </summary>
+        /// <remarks>
+        ///     Changing this value changes the projection hash code. Do not mutate it while this
+        ///     projection, or coordinates owned by it, are used as keys in a hash-based collection.
+        /// </remarks>
         public Angle ReferenceMeridian
         {
             get => _referenceMeridian;
-            set => _referenceMeridian = NormalizeLongitude(value);
+            set
+            {
+                ValidateFinite(value.Degrees, nameof(value));
+                _referenceMeridian = NormalizeLongitude(value);
+            }
         }
 
         /// <summary>
@@ -63,15 +71,54 @@ namespace Geodesy
         /// <returns>The latitude/longitude coordinates of that point</returns>
         public abstract GlobalCoordinates FromEuclidian(EuclidianCoordinate xy);
 
+        protected static void ValidateFinite(double value, string parameterName)
+        {
+            if (double.IsNaN(value) || double.IsInfinity(value))
+                throw new ArgumentOutOfRangeException(parameterName, "Coordinate values must be finite.");
+        }
+
+        protected static void ValidateFinite(GlobalCoordinates coordinates, string parameterName)
+        {
+            ValidateFinite(coordinates.Latitude.Degrees, parameterName);
+            ValidateFinite(coordinates.Longitude.Degrees, parameterName);
+        }
+
+        protected void ValidateEuclidianCoordinate(EuclidianCoordinate coordinate, string parameterName)
+        {
+            if (coordinate == null)
+                throw new ArgumentNullException(parameterName);
+            if (coordinate.Projection == null || !coordinate.Projection.Equals(this))
+                throw new ArgumentException(Properties.Resource.POINT_NOT_SAME_PROJECTION, parameterName);
+
+            ValidateFinite(coordinate.X, parameterName);
+            ValidateFinite(coordinate.Y, parameterName);
+        }
+
         /// <summary>
-        ///     Two projections are considered Equal if they are based on
-        ///     the same Reference-Globe
+        ///     Projections are equal when their concrete type, reference ellipsoid,
+        ///     and reference meridian match exactly.
         /// </summary>
         /// <param name="other">The projection to compare against</param>
         /// <returns>True if they are equal</returns>
         public bool Equals(MercatorProjection other)
         {
-            return ((null != other) && other.ReferenceGlobe.Equals(ReferenceGlobe));
+            return other != null && GetType() == other.GetType() &&
+                   ReferenceGlobe.Equals(other.ReferenceGlobe) && ReferenceMeridian.Equals(other.ReferenceMeridian);
+        }
+
+        public override bool Equals(object obj)
+        {
+            return obj is MercatorProjection other && Equals(other);
+        }
+
+        public override int GetHashCode()
+        {
+            unchecked
+            {
+                var hash = GetType().GetHashCode();
+                hash = (hash * 397) ^ ReferenceGlobe.GetHashCode();
+                return (hash * 397) ^ ReferenceMeridian.GetHashCode();
+            }
         }
 
 

@@ -29,6 +29,7 @@ namespace Geodesy
         /// <returns>The scale factor</returns>
         public double ScaleFactor(double latitude)
         {
+            ValidateFinite(latitude, nameof(latitude));
             var phi = Angle.DegToRad(latitude);
             var k = Math.Sqrt(1.0 - Math.Pow(Math.Sin(phi)*ReferenceGlobe.Eccentricity, 2.0))/Math.Cos(phi);
             return k;
@@ -41,6 +42,7 @@ namespace Geodesy
         /// <returns>The scale factor</returns>
         public override double ScaleFactor(GlobalCoordinates point)
         {
+            ValidateFinite(point, nameof(point));
             return ScaleFactor(point.Latitude.Degrees);
         }
 
@@ -52,6 +54,7 @@ namespace Geodesy
         /// <returns>The euclidian coordinates of that point</returns>
         public override EuclidianCoordinate ToEuclidian(GlobalCoordinates coordinates)
         {
+            ValidateFinite(coordinates, nameof(coordinates));
             return new EuclidianCoordinate(this)
             {
                 X = LongitudeToX(coordinates.Longitude),
@@ -66,6 +69,7 @@ namespace Geodesy
         /// <returns>The latitude/longitude coordinates of that point</returns>
         public override GlobalCoordinates FromEuclidian(EuclidianCoordinate xy)
         {
+            ValidateEuclidianCoordinate(xy, nameof(xy));
             return new GlobalCoordinates(YToLatitude(xy.Y), XToLongitude(xy.X));
         }
 
@@ -109,6 +113,7 @@ namespace Geodesy
         /// <returns>The X coordinate in meters</returns>
         public double LongitudeToX(Angle longitude)
         {
+            ValidateFinite(longitude.Degrees, nameof(longitude));
             return ReferenceGlobe.SemiMajorAxis*(longitude - ReferenceMeridian).Radians;
         }
 
@@ -119,22 +124,23 @@ namespace Geodesy
         /// <returns>The longitude (in degrees)</returns>
         public double XToLongitude(double x)
         {
+            ValidateFinite(x, nameof(x));
             var longitude = ReferenceMeridian + Angle.RadToDeg(x/ReferenceGlobe.SemiMajorAxis);
             return NormalizeLongitude(longitude).Degrees;
         }
 
         /// <summary>
-        ///     Convert the longitude (n degrees) to an Y-coordinate (in meters) on a Mercator map
+        ///     Convert the latitude (n degrees) to an Y-coordinate (in meters) on a Mercator map
         /// </summary>
-        /// <param name="latitude">The longitude in degrees</param>
+        /// <param name="latitude">The latitude in degrees</param>
         /// <returns>The Y coordinate in meters</returns>
         public abstract double LatitudeToY(Angle latitude);
 
         /// <summary>
-        ///     Convert the Y coordinate (in meters) on a Mercator map back into the longitude
+        ///     Convert the Y coordinate (in meters) on a Mercator map back into the latitude
         /// </summary>
         /// <param name="y">The Y coordinate (in meters) on a Mercator map</param>
-        /// <returns>The longitude (in degrees)</returns>
+        /// <returns>The latitude (in degrees)</returns>
         public abstract double YToLatitude(double y);
 
         /// <summary>

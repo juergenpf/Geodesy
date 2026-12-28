@@ -1,0 +1,58 @@
+name: Publish NuGet package
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Verify release tag
+        shell: pwsh
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          [xml] $project = Get-Content 'Geodesy/Geodesy.csproj' -Raw
+          $version = $project.Project.PropertyGroup.Version
+          $expectedTag = "v$version"
+          if ($env:RELEASE_TAG -ne $expectedTag) {
+            throw "Release tag '$env:RELEASE_TAG' does not match package version '$version' (expected '$expectedTag')."
+          }
+
+      - name: Run tests
+        run: dotnet test UnitTestGeodesy/UnitTestGeodesy.csproj --configuration Release
+
+      - name: Pack NuGet package
+        run: dotnet pack Geodesy/Geodesy.csproj --configuration Release --output artifacts
+
+      - name: Publish to NuGet.org
+        shell: pwsh
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:NUGET_API_KEY)) {
+            throw 'The NUGET_API_KEY repository secret is not configured.'
+          }
+          $packages = Get-ChildItem 'artifacts' -Filter '*.nupkg'
+          if (-not $packages) {
+            throw 'No NuGet package was produced.'
+          }
+          foreach ($package in $packages) {
+            dotnet nuget push $package.FullName --source 'https://api.nuget.org/v3/index.json' --api-key $env:NUGET_API_KEY --skip-duplicate
+            if ($LASTEXITCODE -ne 0) {
+              exit $LASTEXITCODE
+            }
+          }

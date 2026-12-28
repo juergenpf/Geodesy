@@ -29,10 +29,10 @@ namespace UnitTestGeodesy
         }
 
         [TestMethod]
-        [ExpectedException(typeof(IndexOutOfRangeException))]
         public void TestConstructor3()
         {
-            var e = new EuclidianCoordinate(projection, new double[] { -3, -4, -5 });
+            Assert.ThrowsExactly<IndexOutOfRangeException>(() =>
+                new EuclidianCoordinate(projection, new double[] { -3, -4, -5 }));
         }
 
         [TestMethod]
@@ -48,7 +48,7 @@ namespace UnitTestGeodesy
         {
             var e1 = new EuclidianCoordinate(projection, -3, -4);
             var e2 = "123";
-            Assert.AreNotEqual(e1, e2);
+            Assert.IsFalse(e1.Equals(e2));
         }
 
         [TestMethod]
@@ -64,7 +64,7 @@ namespace UnitTestGeodesy
         {
             var e1 = new EuclidianCoordinate(projection, -3, -4);
             var e2 = new EuclidianCoordinate(projection, -3+1e-13, -4);
-            Assert.AreEqual(e1, e2);
+            Assert.AreNotEqual(e1, e2);
         }
 
         [TestMethod]
@@ -72,24 +72,24 @@ namespace UnitTestGeodesy
         {
             var e1 = new EuclidianCoordinate(projection, -3, -4);
             var e2 = new EuclidianCoordinate(projection, -3, -4 + 1e-13);
-            Assert.AreEqual(e1, e2);
+            Assert.AreNotEqual(e1, e2);
         }
 
         [TestMethod]
         public void TestHash()
         {
             var e1 = new EuclidianCoordinate(projection, -3, -4);
-            var e2 = new EuclidianCoordinate(projection, -3, -4 + 1e-13);
-            Assert.AreNotEqual(e1.GetHashCode(), e2.GetHashCode());
+            var e2 = new EuclidianCoordinate(projection, -3, -4);
+            Assert.AreEqual(e1.GetHashCode(), e2.GetHashCode());
+            Assert.IsTrue(e1.Equals(e2));
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentException))]
         public void TestNotSameProjection()
         {
             var e1 = new EuclidianCoordinate(projection, -3, -4);
             var e2 = new EuclidianCoordinate(new EllipticalMercatorProjection(), -3, -4);
-            var d = e1.DistanceTo(e2);
+            Assert.ThrowsExactly<ArgumentException>(() => e1.DistanceTo(e2));
         }
     }
 }

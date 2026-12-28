@@ -96,11 +96,7 @@ namespace Geodesy
         /// <returns>result according to IComparable contract/></returns>
         public int CompareTo(Angle other)
         {
-            if (this == other)
-                return 0;
-            if (this < other)
-                return -1;
-            return 1;
+            return Degrees.CompareTo(other.Degrees);
         }
 
         /// <summary>
@@ -155,7 +151,7 @@ namespace Geodesy
         /// <returns>'true' if angles are equal</returns>
         public bool Equals(Angle other)
         {
-            return Degrees.IsApproximatelyEqual(other.Degrees, Precision);
+            return Degrees.Equals(other.Degrees);
         }
 
         /// <summary>
@@ -234,7 +230,7 @@ namespace Geodesy
         /// <returns>True if the left operand angle is greater than the right operand angle</returns>
         public static bool operator >(Angle lhs, Angle rhs)
         {
-            return rhs.Degrees.IsSmaller(lhs.Degrees, Precision);
+            return lhs.CompareTo(rhs) > 0;
         }
 
         /// <summary>
@@ -245,8 +241,7 @@ namespace Geodesy
         /// <returns>True if the left operand angle is greater than or equal the right operand angle</returns>
         public static bool operator >=(Angle lhs, Angle rhs)
         {
-            return rhs.Degrees.IsApproximatelyEqual(lhs.Degrees, Precision) ||
-                   rhs.Degrees.IsSmaller(lhs.Degrees, Precision);
+            return lhs.CompareTo(rhs) >= 0;
         }
 
         /// <summary>
@@ -257,7 +252,7 @@ namespace Geodesy
         /// <returns>True if the left operand angle is less than the right operand angle</returns>
         public static bool operator <(Angle lhs, Angle rhs)
         {
-            return lhs.Degrees.IsSmaller(rhs.Degrees, Precision);
+            return lhs.CompareTo(rhs) < 0;
         }
 
         /// <summary>
@@ -268,8 +263,7 @@ namespace Geodesy
         /// <returns>True if the left operand angle is less than or equal the right operand angle</returns>
         public static bool operator <=(Angle lhs, Angle rhs)
         {
-            return lhs.Degrees.IsApproximatelyEqual(rhs.Degrees, Precision) ||
-                   lhs.Degrees.IsSmaller(rhs.Degrees, Precision);
+            return lhs.CompareTo(rhs) <= 0;
         }
 
         /// <summary>
@@ -280,7 +274,7 @@ namespace Geodesy
         /// <returns>True if the left operand angle is equal to the right operand angle</returns>
         public static bool operator ==(Angle lhs, Angle rhs)
         {
-            return lhs.Degrees.IsApproximatelyEqual(rhs.Degrees, Precision);
+            return lhs.Degrees.Equals(rhs.Degrees);
         }
 
         /// <summary>
@@ -291,7 +285,7 @@ namespace Geodesy
         /// <returns>True if the left operand angle is not equal to the right operand angle</returns>
         public static bool operator !=(Angle lhs, Angle rhs)
         {
-            return !lhs.Degrees.IsApproximatelyEqual(rhs.Degrees, Precision);
+            return !lhs.Degrees.Equals(rhs.Degrees);
         }
 
         /// <summary>

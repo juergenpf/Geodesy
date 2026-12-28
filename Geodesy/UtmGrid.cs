@@ -49,12 +49,12 @@ namespace Geodesy
         /// <summary>
         ///     Horizontal stepwidth for the Grids
         /// </summary>
-        public static readonly Angle Xstep = 6.0;
+        private static readonly Angle Xstep = 6.0;
 
         /// <summary>
         ///     Vertical stepwidth for the Grids
         /// </summary>
-        public static readonly Angle Ystep = 8.0;
+        private static readonly Angle Ystep = 8.0;
 
         private int _band;
         private GlobalCoordinates _llCoordinates;
@@ -297,21 +297,24 @@ namespace Geodesy
             UtmCoordinate other;
             UtmCoordinate right;
 
-            _southernWest = (UtmCoordinate)Projection.ToEuclidian(LowerLeftCorner);
             if (IsNorthern)
             {
-                _origin = _southernWest;
+                _origin = (UtmCoordinate)Projection.ToEuclidian(LowerLeftCorner);
                 other = (UtmCoordinate) Projection.ToEuclidian(UpperLeftCorner);
                 right = (UtmCoordinate) Projection.ToEuclidian(LowerRightCorner);
             }
             else
             {
                 _origin = (UtmCoordinate) Projection.ToEuclidian(UpperLeftCorner);
-                other = _southernWest;
+                other = (UtmCoordinate)Projection.ToEuclidian(LowerLeftCorner);
                 right = (UtmCoordinate) Projection.ToEuclidian(UpperRightCorner);
             }
             _mapHeight = Math.Abs(_origin.Y - other.Y);
             _mapWidth = Math.Abs(_origin.X - right.X);
+            _southernWest = _origin;
+            if (IsNorthern) return;
+            _southernWest = new UtmCoordinate(_origin.Grid, _origin.X, _origin.Y - _mapHeight);
+            var _ = _southernWest.ScaleFactor; // force computation
         }
 
         /// <summary>
@@ -384,11 +387,6 @@ namespace Geodesy
             ComputeSizes();
         }
 
-        private void SetZoneAndBandInConstructor(int zone, char band)
-        {
-            SetZoneAndBandInConstructor(zone, BandChars.IndexOf(band), true);
-        }
-
         /// <summary>
         ///     Check wether a point is in the grid
         /// </summary>
@@ -396,9 +394,8 @@ namespace Geodesy
         /// <returns>True if the point is inside</returns>
         public bool IsInside(GlobalCoordinates point)
         {
-            if (point.Longitude < LowerLeftCorner.Longitude || point.Longitude > LowerRightCorner.Longitude)
-                return false;
-            return point.Latitude >= LowerLeftCorner.Latitude && point.Latitude <= UpperLeftCorner.Latitude;
+            var pEuclid = (UtmCoordinate) Projection.ToEuclidian(point);
+            return pEuclid.Grid.Equals(this);
         }
 
         /// <summary>
@@ -408,8 +405,10 @@ namespace Geodesy
         /// <returns>True if they are equal</returns>
         public bool Equals(UtmGrid other)
         {
-            return (other.Projection.Equals(Projection) &&
-                    (_band == other._band) && (_zone == other._zone));
+            var sameProjection = Projection == null
+                ? other.Projection == null
+                : Projection.Equals(other.Projection);
+            return sameProjection && _band == other._band && _zone == other._zone;
         }
 
         /// <summary>
@@ -453,7 +452,10 @@ namespace Geodesy
         /// <returns></returns>
         public override int GetHashCode()
         {
-            return Ordinal;
+            unchecked
+            {
+                return ((Projection == null ? 0 : Projection.GetHashCode()) * 397) ^ Ordinal;
+            }
         }
 
         /// <summary>

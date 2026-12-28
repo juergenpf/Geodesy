@@ -11,6 +11,21 @@ namespace UnitTestGeodesy
     public class TestMercatorProjection
     {
         [TestMethod]
+        public void TestProjectionRejectsNonFiniteCoordinatesAndForeignPoints()
+        {
+            var projection = new EllipticalMercatorProjection();
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(
+                () => projection.ToEuclidian(new GlobalCoordinates(double.NaN, 0.0)));
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(
+                () => projection.LatitudeToY(double.PositiveInfinity));
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(
+                () => projection.XyToGlobalCoordinates(0.0, double.NegativeInfinity));
+
+            var foreignPoint = new SphericalMercatorProjection().ToEuclidian(new GlobalCoordinates(0.0, 0.0));
+            Assert.ThrowsExactly<ArgumentException>(() => projection.FromEuclidian(foreignPoint));
+        }
+
+        [TestMethod]
         public void TestLoxodromeToOffice()
         {
             var proj = new EllipticalMercatorProjection();

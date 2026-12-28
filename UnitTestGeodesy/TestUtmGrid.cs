@@ -14,9 +14,41 @@ namespace UnitTestGeodesy
 
         private void validateCorners(UtmGrid g)
         {
-            Assert.AreEqual(g.ToString(),new UtmGrid(utm,g.LowerRightCorner).ToString());
-            Assert.AreEqual(g.ToString(), new UtmGrid(utm, g.UpperLeftCorner).ToString());
-            Assert.AreEqual(g.ToString(), new UtmGrid(utm, g.UpperRightCorner).ToString());
+            var id = g.ToString();
+            Assert.AreEqual(id,new UtmGrid(utm,g.LowerLeftCorner).ToString());
+            Assert.AreEqual(id,new UtmGrid(utm,g.LowerRightCorner).ToString());
+            Assert.AreEqual(id,new UtmGrid(utm, g.UpperLeftCorner).ToString());
+            Assert.AreEqual(id,new UtmGrid(utm, g.UpperRightCorner).ToString());
+            Assert.AreEqual(id, g.SouthernWest.Grid.ToString());
+        }
+
+        [TestMethod]
+        public void TestNorwayAndSvalbardZoneExceptions()
+        {
+            // Zone assignments checked against https://gpscoordinatesonline.com/guides/norway-svalbard-utm-zones/
+            Assert.AreEqual("32V", new UtmGrid(utm, new GlobalCoordinates(60.0, 5.0)).ToString());
+            Assert.AreEqual("31U", new UtmGrid(utm, new GlobalCoordinates(55.0, 5.0)).ToString());
+            Assert.AreEqual("33X", new UtmGrid(utm, new GlobalCoordinates(78.0, 10.0)).ToString());
+            Assert.AreEqual("32W", new UtmGrid(utm, new GlobalCoordinates(71.999, 10.0)).ToString());
+        }
+
+        [TestMethod]
+        public void TestEquatorAndUtmLatitudeLimits()
+        {
+            var equator = (UtmCoordinate)utm.ToEuclidian(new GlobalCoordinates(0.0, 9.0));
+            Assert.AreEqual("32N", equator.Grid.ToString());
+            Assert.AreEqual(500000.0, equator.X, 1e-8);
+            Assert.AreEqual(0.0, equator.Y, 1e-8);
+
+            var southernLimit = (UtmCoordinate)utm.ToEuclidian(new GlobalCoordinates(-80.0, 9.0));
+            Assert.AreEqual("32C", southernLimit.Grid.ToString());
+            Assert.IsTrue(double.IsFinite(southernLimit.X));
+            Assert.IsTrue(double.IsFinite(southernLimit.Y));
+
+            var northernLimit = (UtmCoordinate)utm.ToEuclidian(new GlobalCoordinates(84.0, 3.0));
+            Assert.AreEqual("31X", northernLimit.Grid.ToString());
+            Assert.IsTrue(double.IsFinite(northernLimit.X));
+            Assert.IsTrue(double.IsFinite(northernLimit.Y));
         }
 
         [TestMethod]
@@ -41,11 +73,10 @@ namespace UnitTestGeodesy
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentOutOfRangeException))]
         public void TestConstructor3()
         {
             var loc = new GlobalCoordinates(utm.MaxLatitude + 1.0, 0);
-            var g = new UtmGrid(utm, loc);
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new UtmGrid(utm, loc));
         }
 
         [TestMethod]
@@ -58,52 +89,46 @@ namespace UnitTestGeodesy
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentOutOfRangeException))]
         public void TestConstructor5()
         {
-            var g = new UtmGrid(utm, 0, 'C');
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new UtmGrid(utm, 0, 'C'));
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentOutOfRangeException))]
         public void TestConstructor6()
         {
-            var g = new UtmGrid(utm, 1, 'A');
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new UtmGrid(utm, 1, 'A'));
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentNullException))]
         public void TestConstructor7()
         {
-            var g = new UtmGrid(null, 1, 'C');
+            Assert.ThrowsExactly<ArgumentNullException>(() => new UtmGrid(null, 1, 'C'));
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentOutOfRangeException))]
         public void TestConstructor8()
         {
-            var g = new UtmGrid(utm, UtmGrid.NumberOfGrids + 1);
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+                new UtmGrid(utm, UtmGrid.NumberOfGrids + 1));
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentOutOfRangeException))]
         public void TestConstructor_32X()
         {
-            var g = new UtmGrid(utm, 32, 'X');
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new UtmGrid(utm, 32, 'X'));
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentOutOfRangeException))]
         public void TestConstructor_34X()
         {
-            var g = new UtmGrid(utm, 34, 'X');
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new UtmGrid(utm, 34, 'X'));
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentOutOfRangeException))]
         public void TestConstructor_36X()
         {
-            var g = new UtmGrid(utm, 36, 'X');
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new UtmGrid(utm, 36, 'X'));
         }
 
         [TestMethod]
@@ -111,6 +136,7 @@ namespace UnitTestGeodesy
         {
             var g = new UtmGrid(utm, 32, 'V');
             Assert.AreEqual(g.Width,9.0);
+            Assert.AreEqual(g.BandNr,17);
             validateCorners(g);
         }
 
@@ -119,12 +145,14 @@ namespace UnitTestGeodesy
         {
             var g = new UtmGrid(utm, 31, 'V');
             Assert.AreEqual(g.Width, 3.0);
+            Assert.AreEqual(g.BandNr,17);
             var l = g.LowerLeftCorner;
             // 4 degrees east of lower left is normally in the same grid
             // but not so in 31V
             l.Longitude += 4.0;
             var g2 = new UtmGrid(utm, l);
             Assert.AreEqual(g2.ToString(),"32V");
+            Assert.AreEqual(g2.BandNr, 17);
             validateCorners(g);
             validateCorners(g2);
         }
@@ -198,6 +226,7 @@ namespace UnitTestGeodesy
             int ord = g.Ordinal;
             var g2 = new UtmGrid(utm, ord);
             Assert.AreEqual(g,g2);
+            Assert.AreEqual(g.GetHashCode(), g2.GetHashCode());
             validateCorners(g);
             validateCorners(g2);
         }
@@ -332,91 +361,80 @@ namespace UnitTestGeodesy
         }
 
         [TestMethod]
-        [ExpectedException(typeof(GeodesyException))]
         public void TestNorth1()
         {
-            var g = new UtmGrid(utm,31,'U');
-            var n = g.North;
+            var g = new UtmGrid(utm, 31, 'U');
+            Assert.ThrowsExactly<GeodesyException>(() => { var n = g.North; });
         }
     
         [TestMethod]
-        [ExpectedException(typeof(GeodesyException))]
         public void TestNorth2()
         {
             var g = new UtmGrid(utm, 32, 'W');
-            var n = g.North;
+            Assert.ThrowsExactly<GeodesyException>(() => { var n = g.North; });
         }
 
         [TestMethod]
-        [ExpectedException(typeof(GeodesyException))]
         public void TestNorth3()
         {
             var g = new UtmGrid(utm, 34, 'W');
-            var n = g.North;
+            Assert.ThrowsExactly<GeodesyException>(() => { var n = g.North; });
         }
 
         [TestMethod]
-        [ExpectedException(typeof(GeodesyException))]
         public void TestNorth4()
         {
             var g = new UtmGrid(utm, 36, 'W');
-            var n = g.North;
+            Assert.ThrowsExactly<GeodesyException>(() => { var n = g.North; });
         }
 
         [TestMethod]
-        [ExpectedException(typeof(GeodesyException))]
         public void TestNorth5()
         {
             var g = new UtmGrid(utm, 1, 'X');
-            var n = g.North;
+            Assert.ThrowsExactly<GeodesyException>(() => { var n = g.North; });
         }
 
         [TestMethod]
-        [ExpectedException(typeof(GeodesyException))]
         public void TestSouth1()
         {
             var g = new UtmGrid(utm, 31, 'W');
-            var n = g.South;
+            Assert.ThrowsExactly<GeodesyException>(() => { var n = g.South; });
         }
 
         [TestMethod]
-        [ExpectedException(typeof(GeodesyException))]
         public void TestSouth2()
         {
             var g = new UtmGrid(utm, 31, 'X');
-            var n = g.South;
+            Assert.ThrowsExactly<GeodesyException>(() => { var n = g.South; });
         }
 
         [TestMethod]
-        [ExpectedException(typeof(GeodesyException))]
         public void TestSouth3()
         {
             var g = new UtmGrid(utm, 33, 'X');
-            var n = g.South;
+            Assert.ThrowsExactly<GeodesyException>(() => { var n = g.South; });
         }
 
         [TestMethod]
-        [ExpectedException(typeof(GeodesyException))]
         public void TestSouth4()
         {
             var g = new UtmGrid(utm, 35, 'X');
-            var n = g.South;
+            Assert.ThrowsExactly<GeodesyException>(() => { var n = g.South; });
         }
 
         [TestMethod]
-        [ExpectedException(typeof(GeodesyException))]
         public void TestSouth5()
         {
             var g = new UtmGrid(utm, 37, 'X');
-            var n = g.South;
+            Assert.ThrowsExactly<GeodesyException>(() => { var n = g.South; });
         }
 
         [TestMethod]
-        [ExpectedException(typeof(GeodesyException))]
         public void TestSouth6()
         {
             var g = new UtmGrid(utm, 37, 'C');
-            var n = g.South;
+            Assert.ThrowsExactly<GeodesyException>(() => { var n = g.South; });
         }
     }
 }

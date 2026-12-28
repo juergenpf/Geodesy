@@ -100,8 +100,20 @@ namespace Geodesy
         /// <returns>True if both are the same</returns>
         public bool Equals(GeodeticMeasurement other)
         {
-            return ElevationChange.IsApproximatelyEqual(other.ElevationChange) &&
-                   AverageCurve.Equals(other.AverageCurve);
+            return ElevationChange.Equals(other.ElevationChange) && AverageCurve.Equals(other.AverageCurve);
+        }
+
+        public override bool Equals(object obj)
+        {
+            return obj is GeodeticMeasurement other && Equals(other);
+        }
+
+        public override int GetHashCode()
+        {
+            unchecked
+            {
+                return (AverageCurve.GetHashCode() * 397) ^ ElevationChange.GetHashCode();
+            }
         }
     }
 }

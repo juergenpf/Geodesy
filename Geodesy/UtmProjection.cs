@@ -11,8 +11,6 @@ namespace Geodesy
     /// </summary>
     public class UtmProjection : MercatorProjection
     {
-        internal const double Southern_Northing_Offset = 10000000.0;
-
         /// <summary>
         ///     Instantiate an UTM projection with WGS84 as reference
         ///     ///
@@ -47,9 +45,10 @@ namespace Geodesy
             out double scaleFactor,
             out double meridianConvergence)
         {
+            ValidateFinite(coordinates, nameof(coordinates));
             var grid = new UtmGrid(this, coordinates);
 
-            var northingOffset = grid.IsNorthern ? 0.0 : Southern_Northing_Offset;
+            var northingOffset = grid.IsNorthern ? 0.0 : MathConsts.N0;
 
             // Various constants for the mathematical approximations
 
@@ -113,10 +112,13 @@ namespace Geodesy
             out double meridianConvergence)
         {
             if (!(xy is UtmCoordinate point))
-                throw new ArgumentException(Properties.Resource.NO_UTM_COORDINATE);
-            var hemi = point.Grid.IsNorthern ? 1 : -1;
+                throw new ArgumentException(Properties.Resource.NO_UTM_COORDINATE, nameof(xy));
+            if (point.Grid.Projection == null || !point.Grid.Projection.Equals(this))
+                throw new ArgumentException(Properties.Resource.POINT_NOT_SAME_PROJECTION, nameof(xy));
+            ValidateFinite(point.X, nameof(xy));
+            ValidateFinite(point.Y, nameof(xy));
 
-            var northingOffset = point.Grid.IsNorthern ? 0.0 : Southern_Northing_Offset;
+            var northingOffset = point.Grid.IsNorthern ? 0.0 : MathConsts.N0;
             var chi = (point.Y - northingOffset)/(MathConsts.K0*_m.A);
             var eta = (point.X - MathConsts.E0)/(MathConsts.K0*_m.A);
 
@@ -161,8 +163,12 @@ namespace Geodesy
                                (sigmatick*sigmatick + tautick*tautick))*
                               (1.0 + Math.Pow(((1.0 - _m.N)/(1.0 + _m.N))*Math.Tan(phi), 2.0)));
             var gamma = Math.Atan((tautick + sigmatick*Math.Tan(chitick)*Math.Tanh(etatick))/
-                                  (sigmatick - tautick*Math.Tan(chitick)*Math.Tanh(etatick)))*hemi;
+                                  (sigmatick - tautick*Math.Tan(chitick)*Math.Tanh(etatick)));
 
+            ValidateFinite(phi, nameof(xy));
+            ValidateFinite(lambda, nameof(xy));
+            ValidateFinite(k, nameof(xy));
+            ValidateFinite(gamma, nameof(xy));
             scaleFactor = k;
             meridianConvergence = gamma;
             return new GlobalCoordinates(Angle.RadToDeg(phi), Angle.RadToDeg(lambda));
@@ -210,8 +216,11 @@ namespace Geodesy
 
         private class MathConsts
         {
+            // These two offsets are there to ensure positive euclidian coordinates in an UTM grid
+            public const double N0 = 10000000.0; // Northing offset for southern Hemisphere
+            public const double E0 = 500000.0;   // Easting offset  
+
             public readonly double[] Alpha, Beta, Delta;
-            public const double E0 = 500000;
             public const double K0 = 0.9996;
             public readonly double N, A;
 

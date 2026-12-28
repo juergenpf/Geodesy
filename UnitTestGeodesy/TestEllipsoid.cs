@@ -41,7 +41,7 @@ namespace UnitTestGeodesy
             Ellipsoid e5 = Ellipsoid.FromAAndInverseF(99000, 100);
             Assert.IsTrue(e1 == e2);
             Assert.IsFalse(e1 == e3);
-            Assert.IsTrue(e1 == e4);
+            Assert.IsFalse(e1 == e4);
             Assert.IsFalse(e1 == e5);
         }
 
@@ -54,7 +54,7 @@ namespace UnitTestGeodesy
             Ellipsoid e4 = Ellipsoid.FromAAndInverseF(100000, 100 + 1e-13);
             Assert.IsFalse(e1 != e2);
             Assert.IsTrue(e1 != e3);
-            Assert.IsFalse(e1 != e4);
+            Assert.IsTrue(e1 != e4);
         }
 
         [TestMethod]
@@ -67,7 +67,7 @@ namespace UnitTestGeodesy
             object s = "123";
             Assert.IsTrue(e1.Equals(e2));
             Assert.IsFalse(e1.Equals(e3));
-            Assert.IsTrue(e1.Equals(e4));
+            Assert.IsFalse(e1.Equals(e4));
             Assert.IsFalse(e1.Equals(null));
             Assert.IsFalse(e1.Equals(s));
         }
@@ -76,8 +76,9 @@ namespace UnitTestGeodesy
         public void TestHashCode()
         {
             Ellipsoid e1 = Ellipsoid.FromAAndInverseF(100000, 100);
-            Ellipsoid e2 = Ellipsoid.FromAAndInverseF(100000, 101);
-            Assert.AreNotEqual(e1.GetHashCode(),e2.GetHashCode());
+            Ellipsoid e2 = Ellipsoid.FromAAndInverseF(100000, 100);
+            Assert.AreEqual(e1.GetHashCode(), e2.GetHashCode());
+            Assert.IsTrue(e1.Equals(e2));
         }
 
         [TestMethod]

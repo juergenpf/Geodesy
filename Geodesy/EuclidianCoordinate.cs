@@ -16,13 +16,15 @@ namespace Geodesy
         private const double DefaultPrecision = 1e-12;
 
         /// <summary>
-        ///     The X coordinate
+        ///     The X coordinate. Changing it changes this object's hash code.
         /// </summary>
+        /// <remarks>Do not modify coordinates while this object is a key in a hash-based collection.</remarks>
         public double X { get; set; }
 
         /// <summary>
-        ///     The Y coordinate
+        ///     The Y coordinate. Changing it changes this object's hash code.
         /// </summary>
+        /// <remarks>Do not modify coordinates while this object is a key in a hash-based collection.</remarks>
         public double Y { get; set; }
 
         /// <summary>
@@ -110,9 +112,10 @@ namespace Geodesy
         /// </summary>
         /// <param name="other">The coordinates to test</param>
         /// <returns>True if this is the same coordinate</returns>
-        public bool Equals(EuclidianCoordinate other)
+        public virtual bool Equals(EuclidianCoordinate other)
         {
-            return other!=null && (IsApproximatelyEqual(other));
+            return other != null && GetType() == other.GetType() &&
+                   Projection.Equals(other.Projection) && X.Equals(other.X) && Y.Equals(other.Y);
         }
 
         /// <summary>
@@ -132,8 +135,13 @@ namespace Geodesy
         /// <returns></returns>
         public override int GetHashCode()
         {
-            double[] xy = { X, Y, Projection.ReferenceGlobe.SemiMajorAxis, Projection.ReferenceGlobe.Flattening };
-            return xy.GetHashCode();
+            unchecked
+            {
+                var hash = GetType().GetHashCode();
+                hash = (hash * 397) ^ Projection.GetHashCode();
+                hash = (hash * 397) ^ X.GetHashCode();
+                return (hash * 397) ^ Y.GetHashCode();
+            }
         }
 
     }

@@ -87,7 +87,7 @@ namespace UnitTestGeodesy
             var b = new GlobalPosition(c1);
             Assert.AreEqual(a.CompareTo(b),0);
             b.Elevation = b.Elevation + 1e-13;
-            Assert.AreEqual(a.CompareTo(b),0);
+            Assert.AreEqual(a.CompareTo(b), -1);
             b.Elevation = 100;
             Assert.AreEqual(a.CompareTo(b),-1);
             b.Elevation = -100;
@@ -118,16 +118,18 @@ namespace UnitTestGeodesy
         public void TestGetHash()
         {
             var a = new GlobalPosition(c1);
-            var b = new GlobalPosition(c2);
-            Assert.AreNotEqual(a.GetHashCode(), b.GetHashCode());
+            var b = new GlobalPosition(c1);
+            Assert.AreEqual(a.GetHashCode(), b.GetHashCode());
+            Assert.IsTrue(a.Equals(b));
         }
 
         [TestMethod]
         public void TestGetHash2()
         {
-            var a = new GlobalPosition(c1,100);
-            var b = new GlobalPosition(c2,-100);
-            Assert.AreNotEqual(a.GetHashCode(), b.GetHashCode());
+            var a = new GlobalPosition(c1, 100);
+            var b = new GlobalPosition(c1, 100);
+            Assert.AreEqual(a.GetHashCode(), b.GetHashCode());
+            Assert.IsTrue(a.Equals(b));
         }
 
         [TestMethod]
@@ -137,7 +139,7 @@ namespace UnitTestGeodesy
             var b = new GlobalPosition(c1);
             Assert.IsTrue(a == b);
             b.Elevation = b.Elevation + 1e-13;
-            Assert.IsTrue(a == b);
+            Assert.IsFalse(a == b);
             b.Elevation = b.Elevation + 0.00001;
             Assert.IsFalse(a == b);
         }
@@ -149,7 +151,7 @@ namespace UnitTestGeodesy
             var b = new GlobalPosition(c1);
             Assert.IsFalse(a != b);
             b.Elevation = b.Elevation + 1e-13;
-            Assert.IsFalse(a != b);
+            Assert.IsTrue(a != b);
             b.Elevation = b.Elevation + 0.00001;
             Assert.IsTrue(a != b);
         }
@@ -162,6 +164,7 @@ namespace UnitTestGeodesy
             Assert.IsTrue(a > b);
             b.Latitude = a.Latitude + 1e-13;
             Assert.IsFalse(a > b);
+            b.Latitude = a.Latitude;
             a.Elevation = 100;
             Assert.IsTrue(a > b);
             b.Latitude = a.Latitude + 0.00001;
@@ -175,7 +178,8 @@ namespace UnitTestGeodesy
             var b = new GlobalPosition(c4);
             Assert.IsTrue(a >= b);
             b.Latitude = a.Latitude + 1e-13;
-            Assert.IsTrue(a >= b);
+            Assert.IsFalse(a >= b);
+            b.Latitude = a.Latitude;
             a.Elevation = 100;
             Assert.IsTrue(a >= b);
             b.Latitude = a.Latitude - 0.00001;
@@ -190,6 +194,7 @@ namespace UnitTestGeodesy
             Assert.IsTrue(b < a);
             b.Latitude = a.Latitude + 1e-13;
             Assert.IsFalse(b < a);
+            b.Latitude = a.Latitude;
             a.Elevation = 100;
             Assert.IsTrue(b < a);
             b.Latitude = a.Latitude + 0.00001;
@@ -203,7 +208,8 @@ namespace UnitTestGeodesy
             var b = new GlobalPosition(c4);
             Assert.IsTrue(b <= a);
             b.Latitude = a.Latitude + 1e-13;
-            Assert.IsTrue(b <= a);
+            Assert.IsFalse(b <= a);
+            b.Latitude = a.Latitude;
             a.Elevation = 100;
             Assert.IsTrue(b <= a);
             b.Latitude = a.Latitude - 0.00001;

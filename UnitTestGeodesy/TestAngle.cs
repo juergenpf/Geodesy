@@ -32,10 +32,9 @@ namespace UnitTestGeodesy
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentOutOfRangeException))]
         public void TestConstructor4()
         {
-            Angle a = new Angle(45, 60);
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new Angle(45, 60));
         }
 
         [TestMethod]
@@ -46,17 +45,15 @@ namespace UnitTestGeodesy
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentOutOfRangeException))]
         public void TestConstructor6()
         {
-            Angle a = new Angle(45, 30, 60);
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new Angle(45, 30, 60));
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentOutOfRangeException))]
         public void TestConstructor7()
         {
-            Angle a = new Angle(45, 60, 30);
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new Angle(45, 60, 30));
         }
 
         [TestMethod]
@@ -67,10 +64,9 @@ namespace UnitTestGeodesy
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentOutOfRangeException))]
         public void TestConstructor9()
         {
-            Angle a = new Angle(45, -1, 30);
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new Angle(45, -1, 30));
         }
 
         [TestMethod]
@@ -127,8 +123,8 @@ namespace UnitTestGeodesy
             Angle a = new Angle(x);
             Angle b = new Angle(y);
             Assert.AreEqual(a.CompareTo(a), 0);
-            Assert.AreEqual(a.CompareTo(b), 0);
-            Assert.AreEqual(b.CompareTo(a), 0);
+            Assert.AreEqual(a.CompareTo(b), -1);
+            Assert.AreEqual(b.CompareTo(a), 1);
         }
 
         [TestMethod]
@@ -245,7 +241,7 @@ namespace UnitTestGeodesy
             double y = 180.0;
             Angle a = new Angle(x);
             Angle b = new Angle(y);
-            Assert.IsFalse(a > b);
+            Assert.IsTrue(a > b);
         }
 
         [TestMethod]
@@ -266,7 +262,7 @@ namespace UnitTestGeodesy
             double y = 180.0;
             Angle a = new Angle(x);
             Angle b = new Angle(y);
-            Assert.IsFalse(a != b);
+            Assert.IsTrue(a != b);
 
         }
 
@@ -303,8 +299,9 @@ namespace UnitTestGeodesy
         public void TestHashCode()
         {
             var a = new Angle(0);
-            var b = new Angle(0.000000001);
-            Assert.IsTrue(a.GetHashCode()!=b.GetHashCode());
+            var b = new Angle(0);
+            Assert.IsTrue(a.Equals(b));
+            Assert.AreEqual(a.GetHashCode(), b.GetHashCode());
         }
     }
 }

@@ -88,6 +88,15 @@ namespace Geodesy.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Internal inconsistency..
+        /// </summary>
+        internal static string INTERNAL_INCONSISTENCY {
+            get {
+                return ResourceManager.GetString("INTERNAL_INCONSISTENCY", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Invalid UTMBand specified..
         /// </summary>
         internal static string INVALID_BAND {

@@ -72,13 +72,10 @@ namespace UnitTestGeodesy
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentOutOfRangeException))]
         public void TestEndingNegDist()
         {
-            var final = calc.CalculateEndingGlobalCoordinates(
-                Constants.MyHome,
-                0.0,
-                -1.0);
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+                calc.CalculateEndingGlobalCoordinates(Constants.MyHome, 0.0, -1.0));
         }
 
         [TestMethod]
@@ -112,10 +109,10 @@ namespace UnitTestGeodesy
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentOutOfRangeException))]
         public void TestPath3()
         {
-            var path = calc.CalculateGeodeticPath(Constants.MyHome, Constants.MyOffice,1);
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+                calc.CalculateGeodeticPath(Constants.MyHome, Constants.MyOffice, 1));
         }
 
         [TestMethod]

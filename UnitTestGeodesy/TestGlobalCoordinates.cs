@@ -43,6 +43,18 @@ namespace UnitTestGeodesy
         }
 
         [TestMethod]
+        public void TestRejectsNonFiniteAngles()
+        {
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(
+                () => new GlobalCoordinates(double.NaN, 0.0));
+
+            var coordinate = new GlobalCoordinates(0.0, 45.0);
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(
+                () => coordinate.Longitude = double.PositiveInfinity);
+            Assert.AreEqual(45.0, coordinate.Longitude.Degrees);
+        }
+
+        [TestMethod]
         public void TestLatitudeSetter()
         {
             var a = new GlobalCoordinates(0.0, 45.0);
@@ -132,8 +144,9 @@ namespace UnitTestGeodesy
         public void TestGetHash()
         {
             var a = new GlobalCoordinates(45, 9);
-            var b = new GlobalCoordinates(45, 9.000000001);
-            Assert.AreNotEqual(a.GetHashCode(),b.GetHashCode());
+            var b = new GlobalCoordinates(45, 9);
+            Assert.AreEqual(a.GetHashCode(), b.GetHashCode());
+            Assert.IsTrue(a.Equals(b));
         }
 
         [TestMethod]
@@ -143,7 +156,8 @@ namespace UnitTestGeodesy
             var b = new GlobalCoordinates(45, 9);
             Assert.IsTrue(a == b);
             b.Longitude = b.Longitude + 1e-13;
-            Assert.IsTrue(a == b);
+            Assert.IsFalse(a == b);
+            Assert.AreEqual(a.CompareTo(b), -1);
             b.Longitude = b.Longitude + 0.00001;
             Assert.IsFalse(a == b);
         }
@@ -155,7 +169,7 @@ namespace UnitTestGeodesy
             var b = new GlobalCoordinates(45, 9);
             Assert.IsFalse(a != b);
             b.Longitude = b.Longitude + 1e-13;
-            Assert.IsFalse(a != b);
+            Assert.IsTrue(a != b);
             b.Longitude = b.Longitude + 0.00001;
             Assert.IsTrue(a != b);
         }
@@ -179,7 +193,7 @@ namespace UnitTestGeodesy
             var b = new GlobalCoordinates(45, 8);
             Assert.IsTrue(a >= b);
             b.Longitude = a.Longitude + 1e-13;
-            Assert.IsTrue(a >= b);
+            Assert.IsFalse(a >= b);
             b.Longitude = a.Longitude - 0.00001;
             Assert.IsTrue(a > b);
         }
@@ -203,7 +217,7 @@ namespace UnitTestGeodesy
             var b = new GlobalCoordinates(45, 9);
             Assert.IsTrue(a <= b);
             a.Longitude = b.Longitude + 1e-13;
-            Assert.IsTrue(a <= b);
+            Assert.IsFalse(a <= b);
             a.Longitude = b.Longitude + 0.00001;
             Assert.IsFalse(a <= b);
         }

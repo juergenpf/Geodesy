@@ -33,12 +33,13 @@ namespace Geodesy
          * */
 
         /// <summary>
-        ///     Convert the longitude (n degrees) to an Y-coordinate (in meters) on a Mercator map
+        ///     Convert the latitude (n degrees) to an Y-coordinate (in meters) on a Mercator map
         /// </summary>
-        /// <param name="latitude">The longitude in degrees</param>
+        /// <param name="latitude">The latitude in degrees</param>
         /// <returns>The Y coordinate in meters</returns>
         public override double LatitudeToY(Angle latitude)
         {
+            ValidateFinite(latitude.Degrees, nameof(latitude));
             var phi = NormalizeLatitude(latitude).Radians;
             var sinphi = Math.Sin(phi);
             var con = ReferenceGlobe.Eccentricity*sinphi;
@@ -48,12 +49,13 @@ namespace Geodesy
         }
 
         /// <summary>
-        ///     Convert the Y coordinate (in meters) on a Mercator map back into the longitude
+        ///     Convert the Y coordinate (in meters) on a Mercator map back into the latitude
         /// </summary>
         /// <param name="y">The Y coordinate (in meters) on a Mercator map</param>
-        /// <returns>The longitude (in degrees)</returns>
+        /// <returns>The latitude (in degrees)</returns>
         public override double YToLatitude(double y)
         {
+            ValidateFinite(y, nameof(y));
             var ts = Math.Exp(-y/ReferenceGlobe.SemiMajorAxis);
             var phi = 0.5*Math.PI - 2.0*Math.Atan(ts);
             var dphi = 1.0;

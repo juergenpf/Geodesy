@@ -89,11 +89,7 @@ namespace Geodesy
             if (retval != 0)
                 return retval;
 
-            if (Elevation.IsApproximatelyEqual(other.Elevation, Precision)) retval = 0;
-            else if (Elevation.IsSmaller(other.Elevation, Precision)) retval = -1;
-            else retval = 1;
-
-            return retval;
+            return Elevation.CompareTo(other.Elevation);
         }
 
         /// <summary>
@@ -102,11 +98,10 @@ namespace Geodesy
         /// <returns></returns>
         public override int GetHashCode()
         {
-            var hash = _mCoordinates.GetHashCode();
-
-            if (Elevation != 0) hash *= (int) Elevation;
-
-            return hash;
+            unchecked
+            {
+                return (_mCoordinates.GetHashCode() * 397) ^ Elevation.GetHashCode();
+            }
         }
 
         /// <summary>
@@ -116,8 +111,7 @@ namespace Geodesy
         /// <returns>true if both are equal</returns>
         public bool Equals(GlobalPosition other)
         {
-            return (Elevation.IsApproximatelyEqual(other.Elevation, Precision))
-                   && (_mCoordinates.Equals(other._mCoordinates));
+            return Elevation.Equals(other.Elevation) && _mCoordinates.Equals(other._mCoordinates);
         }
 
         /// <summary>
@@ -160,7 +154,7 @@ namespace Geodesy
         /// <returns>True if they are the same</returns>
         public static bool operator ==(GlobalPosition lhs, GlobalPosition rhs)
         {
-            return (lhs.CompareTo(rhs) == 0);
+            return lhs.Equals(rhs);
         }
 
         /// <summary>
@@ -171,7 +165,7 @@ namespace Geodesy
         /// <returns>True if they are the same</returns>
         public static bool operator !=(GlobalPosition lhs, GlobalPosition rhs)
         {
-            return (lhs.CompareTo(rhs) != 0);
+            return !lhs.Equals(rhs);
         }
 
         /// <summary>

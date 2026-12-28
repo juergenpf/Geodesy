@@ -104,8 +104,10 @@ namespace Geodesy
         /// <returns></returns>
         public override int GetHashCode()
         {
-            double[] xy = {SemiMajorAxis, SemiMajorAxis};
-            return xy.GetHashCode();
+            unchecked
+            {
+                return (SemiMajorAxis.GetHashCode() * 397) ^ Flattening.GetHashCode();
+            }
         }
 
 
@@ -117,8 +119,8 @@ namespace Geodesy
         /// <returns>True if both are equal (have the same geometry)</returns>
         public static bool operator ==(Ellipsoid lhs, Ellipsoid rhs)
         {
-            return lhs.SemiMajorAxis.IsApproximatelyEqual(rhs.SemiMajorAxis) &&
-                   lhs.Flattening.IsApproximatelyEqual(rhs.Flattening);
+            return lhs.SemiMajorAxis.Equals(rhs.SemiMajorAxis) &&
+                   lhs.Flattening.Equals(rhs.Flattening);
         }
 
         /// <summary>

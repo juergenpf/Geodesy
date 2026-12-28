@@ -181,12 +181,11 @@ namespace Geodesy
             Angle startBearing,
             double distance)
         {
-            var endBearing = Angle.Zero;
             return CalculateEndingGlobalCoordinates(
                 start,
                 startBearing,
                 distance,
-                out endBearing);
+                out _);
         }
 
         /// <summary>
@@ -428,6 +427,16 @@ namespace Geodesy
         public bool Equals(GeodeticCalculator other)
         {
             return ReferenceGlobe.Equals(other.ReferenceGlobe);
+        }
+
+        public override bool Equals(object obj)
+        {
+            return obj is GeodeticCalculator other && Equals(other);
+        }
+
+        public override int GetHashCode()
+        {
+            return ReferenceGlobe.GetHashCode();
         }
     }
 }

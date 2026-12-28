@@ -77,7 +77,31 @@ namespace Geodesy
         /// <summary>
         ///     The maximum number of a mesh
         /// </summary>
-        public long GlobalCount => Count*UtmGrid.NumberOfGrids;
+        public long GlobalCount => Count*UtmGrid.NumberOfUsedGrids;
+
+        private static int OrdinalFromGridIndex(int gridIndex)
+        {
+            for (var ordinal = 0; ordinal < UtmGrid.NumberOfGrids; ordinal++)
+            {
+                if (!UtmGrid.IsValidOrdinal(ordinal)) continue;
+                if (gridIndex-- == 0) return ordinal;
+            }
+
+            throw new ArgumentOutOfRangeException(nameof(gridIndex));
+        }
+
+        private static int GridIndexFromOrdinal(int ordinal)
+        {
+            var gridIndex = 0;
+            for (var candidate = 0; candidate < UtmGrid.NumberOfGrids; candidate++)
+            {
+                if (!UtmGrid.IsValidOrdinal(candidate)) continue;
+                if (candidate == ordinal) return gridIndex;
+                gridIndex++;
+            }
+
+            throw new ArgumentOutOfRangeException(nameof(ordinal));
+        }
 
         /// <summary>
         ///     Return the UtmGrid this mesh belongs to
@@ -88,8 +112,8 @@ namespace Geodesy
         public UtmGrid Grid(long meshNumber)
         {
             ValidateMeshNumber(meshNumber);
-            var ord = (int) (meshNumber/Count);
-            return new UtmGrid(Projection, ord);
+            var gridIndex = (int)(meshNumber / Count);
+            return new UtmGrid(Projection, OrdinalFromGridIndex(gridIndex));
         }
 
         /// <summary>
@@ -100,8 +124,13 @@ namespace Geodesy
         public long MeshNumber(UtmCoordinate coord)
         {
             var relX = (long) Math.Round(coord.X - coord.Grid.SouthernWest.X, MidpointRounding.AwayFromZero)/MeshSize;
+            if (relX < 0)
+                throw new GeodesyException(Properties.Resource.INTERNAL_INCONSISTENCY); 
             var relY = (long) Math.Round(coord.Y - coord.Grid.SouthernWest.Y, MidpointRounding.AwayFromZero)/MeshSize;
-            var res = coord.Grid.Ordinal*Count + relX*_maxVerticalMeshes + relY;
+            if (relY < 0)
+                throw new GeodesyException(Properties.Resource.INTERNAL_INCONSISTENCY);
+            var gridIndex = GridIndexFromOrdinal(coord.Grid.Ordinal);
+            var res = gridIndex*Count + relX*_maxVerticalMeshes + relY;
             return res;
         }
 

@@ -126,6 +126,9 @@
   <data name="GRID_EXCEPTION" xml:space="preserve">
     <value>The UTM grids 32X,34X and 36X are not assigned.</value>
   </data>
+  <data name="INTERNAL_INCONSISTENCY" xml:space="preserve">
+    <value>Internal inconsistency.</value>
+  </data>
   <data name="INVALID_BAND" xml:space="preserve">
     <value>Invalid UTMBand specified.</value>
   </data>

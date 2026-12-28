@@ -94,8 +94,23 @@ namespace Geodesy
         /// <returns>True if they are the same</returns>
         public bool Equals(GeodeticCurve other)
         {
-            return EllipsoidalDistance.IsApproximatelyEqual(other.EllipsoidalDistance) && Azimuth.Equals(other.Azimuth) &&
+            return EllipsoidalDistance.Equals(other.EllipsoidalDistance) && Azimuth.Equals(other.Azimuth) &&
                    Calculator.Equals(other.Calculator);
+        }
+
+        public override bool Equals(object obj)
+        {
+            return obj is GeodeticCurve other && Equals(other);
+        }
+
+        public override int GetHashCode()
+        {
+            unchecked
+            {
+                var hash = EllipsoidalDistance.GetHashCode();
+                hash = (hash * 397) ^ Calculator.GetHashCode();
+                return (hash * 397) ^ Azimuth.GetHashCode();
+            }
         }
     }
 }
